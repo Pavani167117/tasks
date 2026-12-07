@@ -1,120 +1,109 @@
 
-import random
+import csv
 
-# List of secret words
-words = ["PYTHON", "COMPUTER", "HANGMAN", "PROGRAM", "DEVELOPER"]
+# Stock Portfolio Performance Tracker
 
-# Select a random word
-secret_word = random.choice(words)
+portfolio = []
 
-# Store guessed letters
-guessed_letters = set()
+print("=" * 50)
+print("       STOCK PORTFOLIO PERFORMANCE TRACKER")
+print("=" * 50)
 
-# Maximum incorrect attempts
-max_mistakes = 6
-mistakes = 0
+while True:
+    symbol = input("\nEnter stock ticker symbol: ").strip().upper()
 
-# Hangman stages
-stages = [
-    """
-     -----
-     |   |
-         |
-         |
-         |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-         |
-         |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-     |   |
-         |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-    /|   |
-         |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-    /|\\  |
-         |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-    /|\\  |
-    /    |
-    =========
-    """,
-    """
-     -----
-     |   |
-     O   |
-    /|\\  |
-    / \\  |
-    =========
-    """
-]
+    if not symbol:
+        print("Please enter a valid stock symbol.")
+        continue
 
-print("WELCOME TO HANGMAN GAME!")
+    try:
+        purchase_price = float(input("Enter purchase price: "))
+        current_price = float(input("Enter current price: "))
+        quantity = int(input("Enter number of shares: "))
 
-while mistakes < max_mistakes:
+        if purchase_price <= 0 or current_price <= 0 or quantity <= 0:
+            print("Prices and quantity must be greater than zero.")
+            continue
 
-    # Display masked word
-    display_word = ""
+    except ValueError:
+        print("Invalid input! Enter numbers for prices and quantity.")
+        continue
 
-    for letter in secret_word:
-        if letter in guessed_letters:
-            display_word += letter + " "
-        else:
-            display_word += "_ "
+    # Calculate investment values
+    investment = purchase_price * quantity
+    market_value = current_price * quantity
 
-    print("\nWord:", display_word)
-    print("Mistakes left:", max_mistakes - mistakes)
+    profit_loss = market_value - investment
+    percentage = (profit_loss / investment) * 100
 
-    if all(letter in guessed_letters for letter in secret_word):
-        print("Congratulations! You won!")
+    # Store stock details
+    stock = {
+        "Symbol": symbol,
+        "Purchase Price": purchase_price,
+        "Current Price": current_price,
+        "Quantity": quantity,
+        "Total Investment": investment,
+        "Market Value": market_value,
+        "Profit/Loss": profit_loss,
+        "Profit/Loss Percentage": percentage
+    }
+
+    portfolio.append(stock)
+
+    print("\n---------- STOCK DETAILS ----------")
+    print("Stock Symbol:", symbol)
+    print(f"Total Investment: ${investment:.2f}")
+    print(f"Current Market Value: ${market_value:.2f}")
+    print(f"Profit/Loss: ${profit_loss:.2f}")
+    print(f"Profit/Loss Percentage: {percentage:.2f}%")
+
+    choice = input("\nDo you want to add another stock? (yes/no): ")
+    if choice.strip().lower() != "yes":
         break
 
-    # Get user input
-    guess = input("Guess a letter: ").upper()
+# Save portfolio details to CSV
+if portfolio:
+    filename = "portfolio_summary.csv"
 
-    if len(guess) != 1 or not guess.isalpha():
-        print("Please enter a single alphabet letter.")
-        continue
+    fieldnames = [
+        "Symbol",
+        "Purchase Price",
+        "Current Price",
+        "Quantity",
+        "Total Investment",
+        "Market Value",
+        "Profit/Loss",
+        "Profit/Loss Percentage"
+    ]
 
-    if guess in guessed_letters:
-        print("You already guessed that letter!")
-        continue
+    with open(filename, "w", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(portfolio)
 
-    guessed_letters.add(guess)
+    # Calculate portfolio totals
+    total_investment = sum(
+        stock["Total Investment"] for stock in portfolio
+    )
 
-    if guess in secret_word:
-        print("Correct guess!")
-    else:
-        mistakes += 1
-        print("Wrong guess!")
+    total_market_value = sum(
+        stock["Market Value"] for stock in portfolio
+    )
 
-    print(stages[mistakes])
+    total_profit_loss = total_market_value - total_investment
+
+    total_percentage = (
+        total_profit_loss / total_investment
+    ) * 100
+
+    print("\n========== PORTFOLIO SUMMARY ==========")
+    print(f"Total Investment: ${total_investment:.2f}")
+    print(f"Total Market Value: ${total_market_value:.2f}")
+    print(f"Total Profit/Loss: ${total_profit_loss:.2f}")
+    print(f"Overall Return: {total_percentage:.2f}%")
+
+    print("\nPortfolio report saved successfully!")
+    print("File name:", filename)
 
 else:
-    print("Game Over!")
-    print("The secret word was:", secret_word)
+    print("No stock details were entered.")
