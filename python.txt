@@ -1,0 +1,120 @@
+
+import random
+
+# List of secret words
+words = ["PYTHON", "COMPUTER", "HANGMAN", "PROGRAM", "DEVELOPER"]
+
+# Select a random word
+secret_word = random.choice(words)
+
+# Store guessed letters
+guessed_letters = set()
+
+# Maximum incorrect attempts
+max_mistakes = 6
+mistakes = 0
+
+# Hangman stages
+stages = [
+    """
+     -----
+     |   |
+         |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+         |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+     |   |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|   |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+         |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+    /    |
+    =========
+    """,
+    """
+     -----
+     |   |
+     O   |
+    /|\\  |
+    / \\  |
+    =========
+    """
+]
+
+print("WELCOME TO HANGMAN GAME!")
+
+while mistakes < max_mistakes:
+
+    # Display masked word
+    display_word = ""
+
+    for letter in secret_word:
+        if letter in guessed_letters:
+            display_word += letter + " "
+        else:
+            display_word += "_ "
+
+    print("\nWord:", display_word)
+    print("Mistakes left:", max_mistakes - mistakes)
+
+    if all(letter in guessed_letters for letter in secret_word):
+        print("Congratulations! You won!")
+        break
+
+    # Get user input
+    guess = input("Guess a letter: ").upper()
+
+    if len(guess) != 1 or not guess.isalpha():
+        print("Please enter a single alphabet letter.")
+        continue
+
+    if guess in guessed_letters:
+        print("You already guessed that letter!")
+        continue
+
+    guessed_letters.add(guess)
+
+    if guess in secret_word:
+        print("Correct guess!")
+    else:
+        mistakes += 1
+        print("Wrong guess!")
+
+    print(stages[mistakes])
+
+else:
+    print("Game Over!")
+    print("The secret word was:", secret_word)
